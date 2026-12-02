@@ -11,7 +11,18 @@ export type Stroke = {
   erase: boolean
 }
 
-export const STICKER_IDS = ['star', 'heart', 'sun', 'flower', 'moon', 'butterfly'] as const
+export const STICKER_IDS = [
+  'rumi',
+  'mira',
+  'zoey',
+  'derpy',
+  'star',
+  'heart',
+  'sun',
+  'flower',
+  'moon',
+  'butterfly',
+] as const
 
 export type StickerId = (typeof STICKER_IDS)[number]
 

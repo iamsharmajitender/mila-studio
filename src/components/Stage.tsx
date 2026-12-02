@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { fold } from '../studio/history.ts'
-import { STICKERS } from '../studio/palette.ts'
+import { HUNTERS, STICKERS } from '../studio/palette.ts'
 import { paintBackdrop, paintHolo, paintStroke, prepareCanvas } from '../studio/paint.ts'
 import { clamp, mulberry32 } from '../studio/random.ts'
 import { paintStamp } from '../studio/stickers.ts'
@@ -269,7 +269,7 @@ export function Stage({
       aria-label={
         tool === 'draw' || tool === 'idle'
           ? 'Drawing paper'
-          : `Tap to place a ${STICKERS.find((item) => item.id === tool)?.label ?? 'sticker'}`
+          : `Tap to place ${[...HUNTERS, ...STICKERS].find((item) => item.id === tool)?.label ?? 'a sticker'}`
       }
       onContextMenu={(event) => event.preventDefault()}
     >

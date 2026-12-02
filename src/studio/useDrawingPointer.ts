@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { STAMP_SIZE } from './palette.ts'
+import { stampSize } from './palette.ts'
 import type { DrawTool, Point, Stamp, Stroke } from './types.ts'
 
 type Style = { color: string; size: number; erase: boolean }
@@ -61,7 +61,7 @@ export function useDrawingPointer(
         optionsRef.current.onActive(true)
         optionsRef.current.onLive({ ...current, points: current.points.slice() })
       } else {
-        stamp = { id: tool, x: point.x, y: point.y, size: STAMP_SIZE }
+        stamp = { id: tool, x: point.x, y: point.y, size: stampSize(tool) }
         optionsRef.current.onActive(true)
         optionsRef.current.onLiveStamp({ ...stamp })
       }

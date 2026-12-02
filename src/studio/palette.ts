@@ -46,6 +46,13 @@ export const MAGIC_NOTES: Record<Magic, string> = {
   rainbow: 'The colors slowly change.',
 }
 
+export const HUNTERS: { id: StickerId; label: string }[] = [
+  { id: 'rumi', label: 'Rumi' },
+  { id: 'mira', label: 'Mira' },
+  { id: 'zoey', label: 'Zoey' },
+  { id: 'derpy', label: 'Derpy' },
+]
+
 export const STICKERS: { id: StickerId; label: string }[] = [
   { id: 'star', label: 'Star' },
   { id: 'heart', label: 'Heart' },
@@ -56,6 +63,12 @@ export const STICKERS: { id: StickerId; label: string }[] = [
 ]
 
 export const STAMP_SIZE = 84
+
+const HUNTER_STAMPS = new Set<StickerId>(HUNTERS.map((hunter) => hunter.id))
+
+export function stampSize(id: StickerId) {
+  return HUNTER_STAMPS.has(id) ? 118 : STAMP_SIZE
+}
 
 export const CHEERS = ['Yay!', 'Wow!', 'So pretty!', 'Nice!', 'Love it!'] as const
 

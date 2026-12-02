@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { paintWorld } from '../studio/backgrounds.ts'
-import { COLORS, MAGIC_CHOICES, MAGIC_NOTES, STICKERS, WORLD_CHOICES } from '../studio/palette.ts'
+import { COLORS, HUNTERS, MAGIC_CHOICES, MAGIC_NOTES, STICKERS, WORLD_CHOICES } from '../studio/palette.ts'
 import { paintStamp } from '../studio/stickers.ts'
 import type { BrushId, Magic, StickerId, StudioTab, WorldId } from '../studio/types.ts'
 
@@ -156,6 +156,19 @@ export function Dock({
 
       {tab === 'stickers' ? (
         <div className="panel" role="tabpanel" id="panel-stickers" aria-labelledby="tab-stickers">
+          <p className="row-label">Hunters</p>
+          <div className="sticker-row">
+            {HUNTERS.map((choice) => (
+              <StickerButton
+                key={choice.id}
+                id={choice.id}
+                label={choice.label}
+                selected={sticker === choice.id}
+                onSticker={onSticker}
+              />
+            ))}
+          </div>
+          <p className="row-label">Shapes</p>
           <div className="sticker-row">
             {STICKERS.map((choice) => (
               <StickerButton
@@ -168,7 +181,11 @@ export function Dock({
             ))}
           </div>
           <p className="panel-note">
-            {sticker ? 'Tap your picture to stick it on.' : 'Tap a sticker, then tap your picture.'}
+            {sticker
+              ? HUNTERS.some((hunter) => hunter.id === sticker)
+                ? 'Tap your picture. Switch to Paint to draw on top.'
+                : 'Tap your picture to stick it on.'
+              : 'Tap a sticker, then tap your picture.'}
           </p>
         </div>
       ) : null}
