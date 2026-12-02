@@ -1,0 +1,17 @@
+{
+  "name": "Mila's Studio",
+  "short_name": "Studio",
+  "description": "A drawing studio for making pictures with colors, skies, and magic.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2a2420",
+  "theme_color": "#2a2420",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
