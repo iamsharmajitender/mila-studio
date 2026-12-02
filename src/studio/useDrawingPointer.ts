@@ -1,12 +1,16 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { Point, Stroke } from './types.ts'
+import { STAMP_SIZE } from './palette.ts'
+import type { DrawTool, Point, Stamp, Stroke } from './types.ts'
 
 type Style = { color: string; size: number; erase: boolean }
 
 type PointerOptions = {
   getStyle: () => Style
+  getTool: () => DrawTool
   onLive: (stroke: Stroke | null) => void
   onStroke: (stroke: Stroke) => void
+  onLiveStamp: (stamp: Stamp | null) => void
+  onStamp: (stamp: Stamp) => void
   onShine: (point: Point) => void
   onActive: (active: boolean) => void
 }
@@ -30,29 +34,49 @@ export function useDrawingPointer(
     const el = ref.current
     if (!el) return
     let current: Stroke | null = null
+    let stamp: Stamp | null = null
 
     const shine = (event: PointerEvent) => {
       optionsRef.current.onShine(toPoint(el, event))
     }
 
-    const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0) return
-      event.preventDefault()
+    const capture = (event: PointerEvent) => {
       try {
         el.setPointerCapture(event.pointerId)
       } catch {
         // The pointer can vanish before capture on some tablets.
       }
-      const style = optionsRef.current.getStyle()
-      current = { ...style, points: [toPoint(el, event)] }
-      optionsRef.current.onActive(true)
-      optionsRef.current.onLive({ ...current, points: current.points.slice() })
+    }
+
+    const down = (event: PointerEvent) => {
+      if (!event.isPrimary || event.button !== 0) return
+      event.preventDefault()
+      const tool = optionsRef.current.getTool()
+      if (tool === 'idle') return
+      capture(event)
+      const point = toPoint(el, event)
+      if (tool === 'draw') {
+        const style = optionsRef.current.getStyle()
+        current = { ...style, points: [point] }
+        optionsRef.current.onActive(true)
+        optionsRef.current.onLive({ ...current, points: current.points.slice() })
+      } else {
+        stamp = { id: tool, x: point.x, y: point.y, size: STAMP_SIZE }
+        optionsRef.current.onActive(true)
+        optionsRef.current.onLiveStamp({ ...stamp })
+      }
       shine(event)
     }
 
     const move = (event: PointerEvent) => {
       if (!event.isPrimary) return
       shine(event)
+      if (stamp) {
+        const point = toPoint(el, event)
+        stamp = { ...stamp, x: point.x, y: point.y }
+        optionsRef.current.onLiveStamp({ ...stamp })
+        return
+      }
       if (!current) return
       const coalesced = event.getCoalescedEvents?.() ?? []
       const samples = coalesced.length > 0 ? coalesced : [event]
@@ -68,6 +92,15 @@ export function useDrawingPointer(
     }
 
     const up = (event: PointerEvent) => {
+      if (stamp) {
+        const done = { ...stamp }
+        stamp = null
+        optionsRef.current.onActive(false)
+        optionsRef.current.onLiveStamp(null)
+        optionsRef.current.onStamp(done)
+        shine(event)
+        return
+      }
       if (!current) return
       const done = { ...current, points: current.points.slice() }
       current = null

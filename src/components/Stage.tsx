@@ -1,9 +1,12 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { fold } from '../studio/history.ts'
+import { STICKERS } from '../studio/palette.ts'
 import { paintBackdrop, paintHolo, paintStroke, prepareCanvas } from '../studio/paint.ts'
 import { clamp, mulberry32 } from '../studio/random.ts'
+import { paintStamp } from '../studio/stickers.ts'
 import { useDrawingPointer } from '../studio/useDrawingPointer.ts'
-import type { Action, Magic, Point, StageHandle, Stroke } from '../studio/types.ts'
+import type { Action, DrawTool, Magic, Point, StageHandle, Stamp, Stroke } from '../studio/types.ts'
+import { Cheer } from './Cheer.tsx'
 
 type Star = { x: number; y: number; r: number; phase: number; speed: number }
 
@@ -11,13 +14,18 @@ type StageProps = {
   ref?: Ref<StageHandle>
   actions: Action[]
   live: Stroke | null
+  liveStamp: Stamp | null
+  tool: DrawTool
   magic: Magic
   banner: string | null
+  cheer: string | null
   color: string
   brushSize: number
   eraser: boolean
   onLive: (stroke: Stroke | null) => void
   onStroke: (stroke: Stroke) => void
+  onLiveStamp: (stamp: Stamp | null) => void
+  onStamp: (stamp: Stamp) => void
 }
 
 function useReducedMotion() {
@@ -62,13 +70,18 @@ export function Stage({
   ref,
   actions,
   live,
+  liveStamp,
+  tool,
   magic,
   banner,
+  cheer,
   color,
   brushSize,
   eraser,
   onLive,
   onStroke,
+  onLiveStamp,
+  onStamp,
 }: StageProps) {
   const stackRef = useRef<HTMLDivElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
@@ -81,13 +94,15 @@ export function Stage({
   const reduced = useReducedMotion()
   const reducedRef = useRef(reduced)
   const styleRef = useRef({ color, size: brushSize, erase: eraser })
+  const toolRef = useRef(tool)
   const [box, setBox] = useState({ w: 0, h: 0 })
 
   useEffect(() => {
     magicRef.current = magic
     reducedRef.current = reduced
     styleRef.current = { color, size: brushSize, erase: eraser }
-  }, [brushSize, color, eraser, magic, reduced])
+    toolRef.current = tool
+  }, [brushSize, color, eraser, magic, reduced, tool])
 
   const applyShine = (xPercent: number, yPercent: number) => {
     const el = stackRef.current
@@ -190,9 +205,13 @@ export function Stage({
     if (!bgPrep || !drawPrep) return
     paintBackdrop(bgPrep.ctx, fold(actions), bgPrep.width, bgPrep.height)
     drawPrep.ctx.clearRect(0, 0, drawPrep.width, drawPrep.height)
-    for (const stroke of fold(actions).picture) paintStroke(drawPrep.ctx, stroke)
+    for (const mark of fold(actions).picture) {
+      if (mark.kind === 'stroke') paintStroke(drawPrep.ctx, mark.stroke)
+      else paintStamp(drawPrep.ctx, mark.stamp)
+    }
     if (live) paintStroke(drawPrep.ctx, live)
-  }, [actions, live, box.w, box.h])
+    if (liveStamp) paintStamp(drawPrep.ctx, liveStamp)
+  }, [actions, live, liveStamp, box.w, box.h])
 
   useLayoutEffect(() => {
     if (magic !== 'sparkle') return
@@ -227,8 +246,11 @@ export function Stage({
 
   useDrawingPointer(stackRef, {
     getStyle: () => styleRef.current,
+    getTool: () => toolRef.current,
     onLive,
     onStroke,
+    onLiveStamp,
+    onStamp,
     onActive: (active) => {
       touching.current = active
     },
@@ -244,7 +266,11 @@ export function Stage({
       ref={stackRef}
       className="stack"
       role="region"
-      aria-label="Drawing paper"
+      aria-label={
+        tool === 'draw' || tool === 'idle'
+          ? 'Drawing paper'
+          : `Tap to place a ${STICKERS.find((item) => item.id === tool)?.label ?? 'sticker'}`
+      }
       onContextMenu={(event) => event.preventDefault()}
     >
       <div className={magic === 'rainbow' ? 'art is-rainbow' : 'art'}>
@@ -261,6 +287,7 @@ export function Stage({
       <p className={banner ? 'banner' : 'banner is-hidden'} role="status">
         {banner ?? ''}
       </p>
+      <Cheer message={cheer} />
     </div>
   )
 }

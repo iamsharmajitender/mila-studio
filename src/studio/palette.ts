@@ -1,4 +1,4 @@
-import type { BrushId, Magic, WorldId } from './types.ts'
+import type { BrushId, Magic, StickerId, WorldId } from './types.ts'
 
 export const COLORS = [
   { id: 'red', value: '#e23b3b', label: 'Red' },
@@ -44,6 +44,24 @@ export const MAGIC_NOTES: Record<Magic, string> = {
   glow: 'Your lines light up.',
   sparkle: 'Stars sit on your picture.',
   rainbow: 'The colors slowly change.',
+}
+
+export const STICKERS: { id: StickerId; label: string }[] = [
+  { id: 'star', label: 'Star' },
+  { id: 'heart', label: 'Heart' },
+  { id: 'sun', label: 'Sun' },
+  { id: 'flower', label: 'Flower' },
+  { id: 'moon', label: 'Moon' },
+  { id: 'butterfly', label: 'Butterfly' },
+]
+
+export const STAMP_SIZE = 84
+
+export const CHEERS = ['Yay!', 'Wow!', 'So pretty!', 'Nice!', 'Love it!'] as const
+
+export function cheerFor(saveNumber: number) {
+  const index = ((saveNumber % CHEERS.length) + CHEERS.length) % CHEERS.length
+  return CHEERS[index]
 }
 
 export const HINT = 'Pick a color and draw with your finger.'

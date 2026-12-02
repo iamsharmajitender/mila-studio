@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { savePicture } from './gallery.ts'
 import { fold } from './history.ts'
-import { BRUSHES, HINT } from './palette.ts'
-import type { Action, BrushId, Magic, StageHandle, Stroke, StudioTab, WorldId } from './types.ts'
+import { BRUSHES, HINT, cheerFor } from './palette.ts'
+import { playCheer, playPop, unlockSound } from './sounds.ts'
+import type { Action, BrushId, DrawTool, Magic, StageHandle, Stamp, StickerId, Stroke, StudioTab, WorldId } from './types.ts'
 
 const HINT_KEY = 'mila-studio-drew'
 
@@ -23,6 +24,9 @@ export function useStudio() {
   const [eraser, setEraser] = useState(false)
   const [magic, setMagic] = useState<Magic>('off')
   const [tab, setTab] = useState<StudioTab>('paint')
+  const [sticker, setSticker] = useState<StickerId | null>(null)
+  const [liveStamp, setLiveStamp] = useState<Stamp | null>(null)
+  const [cheer, setCheer] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [savedClean, setSavedClean] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -32,6 +36,8 @@ export function useStudio() {
   const [isSaving, setIsSaving] = useState(false)
   const saving = useRef(false)
   const toastTimer = useRef<number | null>(null)
+  const cheerTimer = useRef<number | null>(null)
+  const cheerCount = useRef(0)
 
   const folded = useMemo(() => fold(actions), [actions])
   const brush = BRUSHES.find((item) => item.id === brushId) ?? BRUSHES[1]
@@ -66,6 +72,27 @@ export function useStudio() {
     if (stroke.points.length === 0) return
     push({ type: 'stroke', stroke })
     dismissHint()
+  }
+
+  function placeStamp(stamp: Stamp) {
+    unlockSound()
+    setLiveStamp(null)
+    push({ type: 'stamp', stamp })
+    dismissHint()
+    playPop()
+  }
+
+  function chooseSticker(id: StickerId) {
+    setSticker((current) => (current === id ? null : id))
+  }
+
+  function showCheer() {
+    unlockSound()
+    setCheer(cheerFor(cheerCount.current))
+    cheerCount.current += 1
+    if (cheerTimer.current) window.clearTimeout(cheerTimer.current)
+    cheerTimer.current = window.setTimeout(() => setCheer(null), 1700)
+    playCheer()
   }
 
   function chooseColor(next: string) {
@@ -115,6 +142,7 @@ export function useStudio() {
   }
 
   async function keep() {
+    unlockSound()
     if (saving.current) return false
     if (!dirty && savedClean) {
       showToast('Already in your pictures')
@@ -131,7 +159,7 @@ export function useStudio() {
       await savePicture(blob)
       setDirty(false)
       setSavedClean(true)
-      showToast('Saved in your pictures')
+      showCheer()
       return true
     } catch {
       showToast('Could not save on this tablet')
@@ -149,18 +177,24 @@ export function useStudio() {
   }
 
   const banner = toast ?? (hint ? HINT : null)
+  const tool: DrawTool = tab === 'stickers' ? (sticker ?? 'idle') : 'draw'
 
   return {
     stageRef,
     actions,
     live,
     setLive,
+    liveStamp,
+    setLiveStamp,
     color,
     brushId,
     brushSize: brush.size,
     eraser,
     magic,
     tab,
+    sticker,
+    tool,
+    cheer,
     folded,
     confirmOpen,
     galleryOpen,
@@ -174,6 +208,8 @@ export function useStudio() {
     chooseWorld,
     fillSky,
     chooseMagic,
+    chooseSticker,
+    placeStamp,
     undo,
     askNew,
     keep,

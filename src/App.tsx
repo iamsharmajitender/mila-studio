@@ -43,12 +43,17 @@ export default function App() {
           actions={studio.actions}
           live={studio.live}
           magic={studio.magic}
+          liveStamp={studio.liveStamp}
+          tool={studio.tool}
           banner={studio.banner}
+          cheer={studio.cheer}
           color={studio.color}
           brushSize={studio.brushSize}
           eraser={studio.eraser}
           onLive={studio.setLive}
           onStroke={studio.commitStroke}
+          onLiveStamp={studio.setLiveStamp}
+          onStamp={studio.placeStamp}
         />
       </main>
       <Dock
@@ -59,6 +64,7 @@ export default function App() {
         eraser={studio.eraser}
         world={studio.folded.fill ? null : studio.folded.world}
         magic={studio.magic}
+        sticker={studio.sticker}
         onTab={studio.setTab}
         onColor={studio.chooseColor}
         onBrush={studio.setBrushId}
@@ -66,6 +72,7 @@ export default function App() {
         onFill={studio.fillSky}
         onWorld={studio.chooseWorld}
         onMagic={studio.chooseMagic}
+        onSticker={studio.chooseSticker}
       />
       <ConfirmDialog
         open={studio.confirmOpen}

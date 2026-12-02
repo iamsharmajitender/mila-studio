@@ -13,8 +13,10 @@ export function fold(actions: Action[]): Folded {
       fill = null
     } else if (action.type === 'fill') {
       fill = action.color
+    } else if (action.type === 'stroke') {
+      picture.push({ kind: 'stroke', stroke: action.stroke })
     } else {
-      picture.push(action.stroke)
+      picture.push({ kind: 'stamp', stamp: action.stamp })
     }
   }
 

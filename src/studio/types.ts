@@ -11,20 +11,36 @@ export type Stroke = {
   erase: boolean
 }
 
+export const STICKER_IDS = ['star', 'heart', 'sun', 'flower', 'moon', 'butterfly'] as const
+
+export type StickerId = (typeof STICKER_IDS)[number]
+
+export type Stamp = {
+  id: StickerId
+  x: number
+  y: number
+  size: number
+}
+
+export type Mark = { kind: 'stroke'; stroke: Stroke } | { kind: 'stamp'; stamp: Stamp }
+
 export type Action =
   | { type: 'scene'; id: WorldId }
   | { type: 'fill'; color: string }
   | { type: 'stroke'; stroke: Stroke }
+  | { type: 'stamp'; stamp: Stamp }
 
 export type Folded = {
   world: WorldId
   fill: string | null
-  picture: Stroke[]
+  picture: Mark[]
 }
 
 export type Magic = 'off' | 'hologram' | 'glow' | 'sparkle' | 'rainbow'
 
-export type StudioTab = 'paint' | 'world' | 'magic'
+export type StudioTab = 'paint' | 'world' | 'magic' | 'stickers'
+
+export type DrawTool = 'draw' | 'idle' | StickerId
 
 export type BrushId = 's' | 'm' | 'l'
 

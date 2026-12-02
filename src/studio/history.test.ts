@@ -21,7 +21,7 @@ describe('fold', () => {
     ]
     const folded = fold(actions)
     expect(folded.world).toBe('ocean')
-    expect(folded.picture).toEqual([dot])
+    expect(folded.picture).toEqual([{ kind: 'stroke', stroke: dot }])
   })
 
   it('lets a fill cover the sky and clears that fill when a world is chosen', () => {
@@ -44,6 +44,20 @@ describe('fold', () => {
       { type: 'stroke', stroke: eraser },
     ])
     expect(folded.fill).toBe('#112233')
-    expect(folded.picture).toEqual([dot, eraser])
+    expect(folded.picture).toEqual([
+      { kind: 'stroke', stroke: dot },
+      { kind: 'stroke', stroke: eraser },
+    ])
+  })
+
+  it('keeps a sticker between the strokes around it', () => {
+    const stamp = { id: 'star' as const, x: 20, y: 30, size: 84 }
+    const folded = fold([
+      { type: 'stroke', stroke: dot },
+      { type: 'stamp', stamp },
+      { type: 'stroke', stroke: { ...dot, points: [{ x: 40, y: 12 }] } },
+    ])
+    expect(folded.picture.map((mark) => mark.kind)).toEqual(['stroke', 'stamp', 'stroke'])
+    expect(folded.picture[1]).toEqual({ kind: 'stamp', stamp })
   })
 })
